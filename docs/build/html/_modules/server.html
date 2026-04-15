@@ -1,0 +1,383 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>server &mdash; документация Metrics Server 1.0.0</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=e35015f7"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Metrics Server
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Руководство пользователя:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Установка</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage.html">Использование</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../protocol.html">Протокол</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../server.html">Модуль server</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../client.html">Модуль client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Дополнительно:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Примеры использования</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Часто задаваемые вопросы</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Metrics Server</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Код модуля</a></li>
+      <li class="breadcrumb-item active">server</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Исходный код server</h1><div class="highlight"><pre>
+<span></span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Асинхронный сервер для сбора и хранения метрик.</span>
+
+<span class="sd">Этот модуль реализует TCP-сервер для приема метрик времени выполнения</span>
+<span class="sd">по текстовому протоколу. Сервер поддерживает конкурентные подключения</span>
+<span class="sd">и сохраняет все метрики в памяти.</span>
+
+<span class="sd">Протокол:</span>
+<span class="sd">    PUT &lt;metric&gt; &lt;value&gt; &lt;timestamp&gt; - сохранить метрику</span>
+<span class="sd">    GET &lt;metric&gt; - получить метрику (используйте * для получения всех)</span>
+
+<span class="sd">Формат ответов:</span>
+<span class="sd">    ok\n&lt;data&gt;\n\n - успешный ответ</span>
+<span class="sd">    error\n&lt;message&gt;\n\n - ошибка</span>
+
+<span class="sd">Пример использования:</span>
+<span class="sd">    Запуск сервера:</span>
+<span class="sd">        $ python server.py</span>
+
+<span class="sd">    Подключение через telnet:</span>
+<span class="sd">        $ telnet 127.0.0.1 8000</span>
+<span class="sd">        put cpu.load 75.5 1734567890</span>
+<span class="sd">        ok</span>
+
+<span class="sd">        get cpu.load</span>
+<span class="sd">        ok</span>
+<span class="sd">        cpu.load 75.5 1734567890</span>
+
+<span class="sd">        get *</span>
+<span class="sd">        ok</span>
+<span class="sd">        cpu.load 75.5 1734567890</span>
+
+<span class="sd">    Подключение через клиент:</span>
+<span class="sd">        &gt;&gt;&gt; from client import Client</span>
+<span class="sd">        &gt;&gt;&gt; client = Client(&#39;127.0.0.1&#39;, 8000)</span>
+<span class="sd">        &gt;&gt;&gt; client.put(&#39;cpu.load&#39;, 75.5)</span>
+<span class="sd">        &gt;&gt;&gt; data = client.get(&#39;*&#39;)</span>
+
+<span class="sd">Note:</span>
+<span class="sd">    В этой документации символы \n используются для наглядности.</span>
+<span class="sd">    В реальном протоколе это управляющие символы перевода строки.</span>
+
+<span class="sd">Требования:</span>
+<span class="sd">    Python 3.7+ (использует asyncio)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">asyncio</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="c1"># Глобальное хранилище метрик</span>
+<span class="c1"># Структура: {metric_name: [(timestamp, value), ...]}</span>
+<span class="n">data_storage</span><span class="p">:</span> <span class="s2">&quot;Dict[str, List[Tuple[int, float]]]&quot;</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<div class="viewcode-block" id="ClientServerProtocol">
+<a class="viewcode-back" href="../server.html#server.ClientServerProtocol">[документация]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ClientServerProtocol</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Протокол обработки команд для сервера метрик.</span>
+
+<span class="sd">    Реализует текстовый протокол взаимодействия с клиентами.</span>
+<span class="sd">    Каждое подключение получает свой экземпляр протокола.</span>
+
+<span class="sd">    Формат команд:</span>
+<span class="sd">        put &lt;metric_name&gt; &lt;value&gt; &lt;timestamp&gt;</span>
+<span class="sd">        get &lt;metric_name&gt;</span>
+<span class="sd">        get *</span>
+
+<span class="sd">    Формат ответов:</span>
+<span class="sd">        ok\n&lt;data&gt;\n\n - успешный ответ</span>
+<span class="sd">        error\n&lt;message&gt;\n\n - ошибка</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        transport: asyncio транспорт для отправки ответов клиенту</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; protocol = ClientServerProtocol()</span>
+<span class="sd">        &gt;&gt;&gt; # В реальности методы вызываются asyncio автоматически</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="ClientServerProtocol.connection_made">
+<a class="viewcode-back" href="../server.html#server.ClientServerProtocol.connection_made">[документация]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">connection_made</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">transport</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Сохраняет транспорт при установке соединения.</span>
+
+<span class="sd">        Вызывается автоматически при подключении клиента.</span>
+<span class="sd">        Сохраняет транспорт для последующей отправки ответов.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            transport: asyncio транспорт, связанный с соединением</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">transport</span> <span class="o">=</span> <span class="n">transport</span></div>
+
+
+<div class="viewcode-block" id="ClientServerProtocol.data_received">
+<a class="viewcode-back" href="../server.html#server.ClientServerProtocol.data_received">[документация]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">data_received</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Обрабатывает полученные от клиента данные.</span>
+
+<span class="sd">        Парсит команду, выполняет соответствующее действие и отправляет ответ.</span>
+<span class="sd">        Поддерживает команды get и put в текстовом формате.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            data (bytes): Полученные данные в байтовом формате.</span>
+<span class="sd">                Ожидается формат: &quot;команда аргументы\n&quot;</span>
+<span class="sd">                Примеры:</span>
+<span class="sd">                - b&quot;get cpu.load\n&quot;</span>
+<span class="sd">                - b&quot;put memory.used 2048.5 1734567890\n&quot;</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            None: Ответ отправляется через self.transport.write()</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: При некорректном формате числа (обрабатывается внутри)</span>
+
+<span class="sd">        Note:</span>
+<span class="sd">            - Команда &#39;put *&#39; запрещена - сервер вернет ошибку</span>
+<span class="sd">            - Метрики хранятся в глобальном словаре data_storage</span>
+<span class="sd">            - Каждая метрика хранит список кортежей (timestamp, value), отсортированный по timestamp</span>
+<span class="sd">            - Дубликаты (одинаковый timestamp и value) игнорируются</span>
+
+<span class="sd">        Примеры:</span>
+<span class="sd">            Клиент: &quot;get cpu.load\n&quot;</span>
+<span class="sd">            Ответ: &quot;ok\ncpu.load 75.5 1734567890\n\n&quot;</span>
+
+<span class="sd">            Клиент: &quot;put cpu.load 80.0 1734567900\n&quot;</span>
+<span class="sd">            Ответ: &quot;ok\n\n&quot;</span>
+
+<span class="sd">            Клиент: &quot;put * 123 456\n&quot;</span>
+<span class="sd">            Ответ: &quot;error\nkey cannot contain *\n\n&quot;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">result</span><span class="p">:</span> <span class="s2">&quot;str&quot;</span> <span class="o">=</span> <span class="s2">&quot;error</span><span class="se">\n</span><span class="s2">wrong command</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+        <span class="n">command</span><span class="p">:</span> <span class="s2">&quot;str&quot;</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\r\n</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="n">piece_msg</span><span class="p">:</span> <span class="s2">&quot;List[str]&quot;</span> <span class="o">=</span> <span class="n">command</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">piece_msg</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;get&quot;</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="s2">&quot;ok</span><span class="se">\n</span><span class="s2">&quot;</span>
+
+            <span class="k">if</span> <span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;*&quot;</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">data_storage</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                    <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+                        <span class="n">result</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="n">data_storage</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data_storage</span><span class="p">[</span><span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]]:</span>
+                        <span class="n">result</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+
+            <span class="n">result</span> <span class="o">+=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span>
+
+        <span class="k">elif</span> <span class="n">piece_msg</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;put&quot;</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;*&quot;</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="s2">&quot;error</span><span class="se">\n</span><span class="s2">key cannot contain *</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="n">data_storage</span><span class="p">:</span>
+                    <span class="n">data_storage</span><span class="p">[</span><span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">timestamp</span><span class="p">:</span> <span class="s2">&quot;int&quot;</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">piece_msg</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+                    <span class="n">value</span><span class="p">:</span> <span class="s2">&quot;float&quot;</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">piece_msg</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+
+                    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="n">data_storage</span><span class="p">[</span><span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]]:</span>
+                        <span class="n">data_storage</span><span class="p">[</span><span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+                        <span class="n">data_storage</span><span class="p">[</span><span class="n">piece_msg</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">item</span><span class="p">:</span> <span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+                    <span class="n">result</span> <span class="o">=</span> <span class="s2">&quot;ok</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+
+                <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                    <span class="n">result</span> <span class="o">=</span> <span class="s2">&quot;error</span><span class="se">\n</span><span class="s2">value error</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="ClientServerProtocol.connection_lost">
+<a class="viewcode-back" href="../server.html#server.ClientServerProtocol.connection_lost">[документация]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">connection_lost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Вызывается при потере соединения с клиентом.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            exc: Исключение, если соединение было разорвано из-за ошибки,</span>
+<span class="sd">                иначе None при нормальном закрытии.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Соединение потеряно из-за ошибки: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Клиент отключился&quot;</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="run_server">
+<a class="viewcode-back" href="../server.html#server.run_server">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_server</span><span class="p">(</span><span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Запускает асинхронный сервер метрик.</span>
+
+<span class="sd">    Создает событийный цикл, запускает сервер на указанном хосте и порту,</span>
+<span class="sd">    и начинает обработку входящих подключений. Сервер работает до получения</span>
+<span class="sd">    сигнала KeyboardInterrupt (Ctrl+C).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        host (str): Адрес для прослушивания.</span>
+<span class="sd">            Обычно &#39;127.0.0.1&#39; (localhost) или &#39;0.0.0.0&#39; (все интерфейсы).</span>
+<span class="sd">        port (int): Номер порта для прослушивания.</span>
+<span class="sd">            Обычно 8000 для тестового сервера.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        None: Функция не возвращает значение, сервер работает бесконечно.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        OSError: Если порт уже занят или недоступен.</span>
+<span class="sd">        KeyboardInterrupt: Обрабатывается внутри для корректного завершения.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; # Запуск сервера на localhost:8000</span>
+<span class="sd">        &gt;&gt;&gt; run_server(&#39;127.0.0.1&#39;, 8000)</span>
+
+<span class="sd">        &gt;&gt;&gt; # Запуск на всех интерфейсах</span>
+<span class="sd">        &gt;&gt;&gt; run_server(&#39;0.0.0.0&#39;, 8000)</span>
+
+<span class="sd">    Note:</span>
+<span class="sd">        Функция создает новый событийный цикл asyncio, что делает ее</span>
+<span class="sd">        совместимой с Python 3.10+ (в отличие от устаревшей get_event_loop()).</span>
+
+<span class="sd">    Поведение при завершении:</span>
+<span class="sd">        1. При нажатии Ctrl+C выводится сообщение &quot;Остановка сервера...&quot;</span>
+<span class="sd">        2. Сервер закрывает все подключения</span>
+<span class="sd">        3. Цикл событий корректно завершается</span>
+<span class="sd">        4. Ресурсы освобождаются</span>
+
+<span class="sd">    Предупреждения:</span>
+<span class="sd">        Функция блокирует выполнение (run_forever).</span>
+<span class="sd">        Для запуска в фоне используйте asyncio.create_task().</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Создаем новый событийный цикл (работает в Python 3.10+)</span>
+    <span class="n">loop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">new_event_loop</span><span class="p">()</span>
+    <span class="c1"># Устанавливаем его как текущий</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">set_event_loop</span><span class="p">(</span><span class="n">loop</span><span class="p">)</span>
+
+    <span class="c1"># Создаем корутину для запуска сервера</span>
+    <span class="n">coro</span> <span class="o">=</span> <span class="n">loop</span><span class="o">.</span><span class="n">create_server</span><span class="p">(</span><span class="n">ClientServerProtocol</span><span class="p">,</span> <span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">)</span>
+    <span class="c1"># Запускаем корутину и получаем объект сервера</span>
+    <span class="n">server</span> <span class="o">=</span> <span class="n">loop</span><span class="o">.</span><span class="n">run_until_complete</span><span class="p">(</span><span class="n">coro</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Сервер запущен на </span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Нажмите Ctrl+C для остановки&quot;</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># Запускаем бесконечный цикл обработки событий</span>
+        <span class="n">loop</span><span class="o">.</span><span class="n">run_forever</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+        <span class="c1"># Обрабатываем прерывание от пользователя</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Остановка сервера...&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="c1"># Корректно завершаем работу сервера</span>
+        <span class="n">server</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="n">loop</span><span class="o">.</span><span class="n">run_until_complete</span><span class="p">(</span><span class="n">server</span><span class="o">.</span><span class="n">wait_closed</span><span class="p">())</span>
+        <span class="n">loop</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Сервер остановлен&quot;</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="c1"># Запуск сервера</span>
+    <span class="n">run_server</span><span class="p">(</span><span class="s2">&quot;127.0.0.1&quot;</span><span class="p">,</span> <span class="mi">8000</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Алексей Кудряшов. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

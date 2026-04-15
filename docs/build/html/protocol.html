@@ -1,0 +1,185 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Протокол &mdash; документация Metrics Server 1.0.0</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=e35015f7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Модуль server" href="server.html" />
+    <link rel="prev" title="Использование" href="usage.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Metrics Server
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Руководство пользователя:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Установка</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Использование</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Протокол</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id2">Формат команд</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">Формат ответов</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">Примеры</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">Коды ошибок</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="server.html">Модуль server</a></li>
+<li class="toctree-l1"><a class="reference internal" href="client.html">Модуль client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Дополнительно:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Примеры использования</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Часто задаваемые вопросы</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Metrics Server</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Протокол</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/protocol.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>Протокол<a class="headerlink" href="#id1" title="Ссылка на этот заголовок"></a></h1>
+<section id="id2">
+<h2>Формат команд<a class="headerlink" href="#id2" title="Ссылка на этот заголовок"></a></h2>
+<p><strong>PUT</strong> - сохранение метрики:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>put &lt;metric_name&gt; &lt;value&gt; &lt;timestamp&gt;
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">metric_name</span></code> - имя метрики (не может быть <code class="docutils literal notranslate"><span class="pre">*</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">value</span></code> - значение (целое или дробное число)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timestamp</span></code> - временная метка (целое число)</p></li>
+</ul>
+<p><strong>GET</strong> - получение метрики:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>get &lt;metric_name&gt;
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">metric_name</span></code> - имя метрики или <code class="docutils literal notranslate"><span class="pre">*</span></code> для всех</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>Формат ответов<a class="headerlink" href="#id3" title="Ссылка на этот заголовок"></a></h2>
+<p><strong>Успешный ответ</strong>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ok\n&lt;data&gt;\n\n
+</pre></div>
+</div>
+<p><strong>Ошибка</strong>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>error\n&lt;message&gt;\n\n
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h2>Примеры<a class="headerlink" href="#id4" title="Ссылка на этот заголовок"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># Отправка метрики
+put cpu.load 75.5 1734567890
+ok
+
+# Получение метрики
+get cpu.load
+ok
+cpu.load 75.5 1734567890
+
+# Ошибка: имя метрики не может быть *
+put * 123 456
+error
+key cannot contain *
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h2>Коды ошибок<a class="headerlink" href="#id5" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">wrong</span> <span class="pre">command</span></code> - неизвестная команда</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">cannot</span> <span class="pre">contain</span> <span class="pre">*</span></code> - попытка использовать <code class="docutils literal notranslate"><span class="pre">*</span></code> в put</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">value</span> <span class="pre">error</span></code> - ошибка преобразования числа</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="usage.html" class="btn btn-neutral float-left" title="Использование" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="server.html" class="btn btn-neutral float-right" title="Модуль server" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Алексей Кудряшов. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

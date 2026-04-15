@@ -1,0 +1,355 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Модуль server &mdash; документация Metrics Server 1.0.0</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=e35015f7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Модуль client" href="client.html" />
+    <link rel="prev" title="Протокол" href="protocol.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Metrics Server
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Руководство пользователя:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Установка</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Использование</a></li>
+<li class="toctree-l1"><a class="reference internal" href="protocol.html">Протокол</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Модуль server</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#server.ClientServerProtocol"><code class="docutils literal notranslate"><span class="pre">ClientServerProtocol</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#server.ClientServerProtocol.connection_made"><code class="docutils literal notranslate"><span class="pre">ClientServerProtocol.connection_made()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#server.ClientServerProtocol.data_received"><code class="docutils literal notranslate"><span class="pre">ClientServerProtocol.data_received()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#server.ClientServerProtocol.connection_lost"><code class="docutils literal notranslate"><span class="pre">ClientServerProtocol.connection_lost()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#server.run_server"><code class="docutils literal notranslate"><span class="pre">run_server()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">Глобальная переменная</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#server.data_storage"><code class="docutils literal notranslate"><span class="pre">data_storage</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="client.html">Модуль client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Дополнительно:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Примеры использования</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Часто задаваемые вопросы</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Metrics Server</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Модуль server</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/server.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-server">
+<span id="server"></span><h1>Модуль server<a class="headerlink" href="#module-server" title="Ссылка на этот заголовок"></a></h1>
+<p>Асинхронный сервер для сбора и хранения метрик.</p>
+<p>Этот модуль реализует TCP-сервер для приема метрик времени выполнения
+по текстовому протоколу. Сервер поддерживает конкурентные подключения
+и сохраняет все метрики в памяти.</p>
+<dl>
+<dt>Протокол:</dt><dd><p>PUT &lt;metric&gt; &lt;value&gt; &lt;timestamp&gt; - сохранить метрику
+GET &lt;metric&gt; - получить метрику (используйте * для получения всех)</p>
+</dd>
+<dt>Формат ответов:</dt><dd><p>okn&lt;data&gt;nn - успешный ответ
+errorn&lt;message&gt;nn - ошибка</p>
+</dd>
+<dt>Пример использования:</dt><dd><dl>
+<dt>Запуск сервера:</dt><dd><p>$ python server.py</p>
+</dd>
+<dt>Подключение через telnet:</dt><dd><p>$ telnet 127.0.0.1 8000
+put cpu.load 75.5 1734567890
+ok</p>
+<p>get cpu.load
+ok
+cpu.load 75.5 1734567890</p>
+<p>get *
+ok
+cpu.load 75.5 1734567890</p>
+</dd>
+<dt>Подключение через клиент:</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">client</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">(</span><span class="s1">&#39;127.0.0.1&#39;</span><span class="p">,</span> <span class="mi">8000</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">client</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s1">&#39;cpu.load&#39;</span><span class="p">,</span> <span class="mf">75.5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;*&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>В этой документации символы n используются для наглядности.
+В реальном протоколе это управляющие символы перевода строки.</p>
+</div>
+<dl class="simple">
+<dt>Требования:</dt><dd><p>Python 3.7+ (использует asyncio)</p>
+</dd>
+</dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="server.ClientServerProtocol">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">server.</span></span><span class="sig-name descname"><span class="pre">ClientServerProtocol</span></span><a class="reference internal" href="_modules/server.html#ClientServerProtocol"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#server.ClientServerProtocol" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></p>
+<p>Протокол обработки команд для сервера метрик.</p>
+<p>Реализует текстовый протокол взаимодействия с клиентами.
+Каждое подключение получает свой экземпляр протокола.</p>
+<dl class="simple">
+<dt>Формат команд:</dt><dd><p>put &lt;metric_name&gt; &lt;value&gt; &lt;timestamp&gt;
+get &lt;metric_name&gt;
+get *</p>
+</dd>
+<dt>Формат ответов:</dt><dd><p>okn&lt;data&gt;nn - успешный ответ
+errorn&lt;message&gt;nn - ошибка</p>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>transport</strong> – asyncio транспорт для отправки ответов клиенту</p>
+</dd>
+</dl>
+<div class="admonition- admonition">
+<p class="admonition-title">Пример</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">protocol</span> <span class="o">=</span> <span class="n">ClientServerProtocol</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># В реальности методы вызываются asyncio автоматически</span>
+</pre></div>
+</div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="server.ClientServerProtocol.connection_made">
+<span class="sig-name descname"><span class="pre">connection_made</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transport</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/server.html#ClientServerProtocol.connection_made"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#server.ClientServerProtocol.connection_made" title="Ссылка на это определение"></a></dt>
+<dd><p>Сохраняет транспорт при установке соединения.</p>
+<p>Вызывается автоматически при подключении клиента.
+Сохраняет транспорт для последующей отправки ответов.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>transport</strong> – asyncio транспорт, связанный с соединением</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="server.ClientServerProtocol.data_received">
+<span class="sig-name descname"><span class="pre">data_received</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/server.html#ClientServerProtocol.data_received"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#server.ClientServerProtocol.data_received" title="Ссылка на это определение"></a></dt>
+<dd><p>Обрабатывает полученные от клиента данные.</p>
+<p>Парсит команду, выполняет соответствующее действие и отправляет ответ.
+Поддерживает команды get и put в текстовом формате.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#bytes" title="(in Python v3.14)"><em>bytes</em></a>) – Полученные данные в байтовом формате.
+Ожидается формат: «команда аргументыn»
+Примеры:
+- b»get cpu.loadn»
+- b»put memory.used 2048.5 1734567890n»</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ответ отправляется через self.transport.write()</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/exceptions.html#ValueError" title="(in Python v3.14)"><strong>ValueError</strong></a> – При некорректном формате числа (обрабатывается внутри)</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<ul class="simple">
+<li><p>Команда „put <a href="#id1"><span class="problematic" id="id2">*</span></a>“ запрещена - сервер вернет ошибку</p></li>
+<li><p>Метрики хранятся в глобальном словаре data_storage</p></li>
+<li><p>Каждая метрика хранит список кортежей (timestamp, value), отсортированный по timestamp</p></li>
+<li><p>Дубликаты (одинаковый timestamp и value) игнорируются</p></li>
+</ul>
+</div>
+<dl>
+<dt>Примеры:</dt><dd><p>Клиент: «get cpu.loadn»
+Ответ: «okncpu.load 75.5 1734567890nn»</p>
+<p>Клиент: «put cpu.load 80.0 1734567900n»
+Ответ: «oknn»</p>
+<p>Клиент: «put * 123 456n»
+Ответ: «errornkey cannot contain <a href="#id3"><span class="problematic" id="id4">*</span></a>nn»</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="server.ClientServerProtocol.connection_lost">
+<span class="sig-name descname"><span class="pre">connection_lost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exc</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/server.html#ClientServerProtocol.connection_lost"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#server.ClientServerProtocol.connection_lost" title="Ссылка на это определение"></a></dt>
+<dd><p>Вызывается при потере соединения с клиентом.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>exc</strong> – Исключение, если соединение было разорвано из-за ошибки,
+иначе None при нормальном закрытии.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="server.run_server">
+<span class="sig-prename descclassname"><span class="pre">server.</span></span><span class="sig-name descname"><span class="pre">run_server</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/constants.html#None" title="(in Python v3.14)"><span class="pre">None</span></a></span></span><a class="reference internal" href="_modules/server.html#run_server"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#server.run_server" title="Ссылка на это определение"></a></dt>
+<dd><p>Запускает асинхронный сервер метрик.</p>
+<p>Создает событийный цикл, запускает сервер на указанном хосте и порту,
+и начинает обработку входящих подключений. Сервер работает до получения
+сигнала KeyboardInterrupt (Ctrl+C).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>host</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Адрес для прослушивания.
+Обычно „127.0.0.1“ (localhost) или „0.0.0.0“ (все интерфейсы).</p></li>
+<li><p><strong>port</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>) – Номер порта для прослушивания.
+Обычно 8000 для тестового сервера.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Функция не возвращает значение, сервер работает бесконечно.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/library/exceptions.html#OSError" title="(in Python v3.14)"><strong>OSError</strong></a> – Если порт уже занят или недоступен.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/library/exceptions.html#KeyboardInterrupt" title="(in Python v3.14)"><strong>KeyboardInterrupt</strong></a> – Обрабатывается внутри для корректного завершения.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition- admonition">
+<p class="admonition-title">Пример</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Запуск сервера на localhost:8000</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">run_server</span><span class="p">(</span><span class="s1">&#39;127.0.0.1&#39;</span><span class="p">,</span> <span class="mi">8000</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Запуск на всех интерфейсах</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">run_server</span><span class="p">(</span><span class="s1">&#39;0.0.0.0&#39;</span><span class="p">,</span> <span class="mi">8000</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Функция создает новый событийный цикл asyncio, что делает ее
+совместимой с Python 3.10+ (в отличие от устаревшей get_event_loop()).</p>
+</div>
+<dl class="simple">
+<dt>Поведение при завершении:</dt><dd><ol class="arabic simple">
+<li><p>При нажатии Ctrl+C выводится сообщение «Остановка сервера…»</p></li>
+<li><p>Сервер закрывает все подключения</p></li>
+<li><p>Цикл событий корректно завершается</p></li>
+<li><p>Ресурсы освобождаются</p></li>
+</ol>
+</dd>
+<dt>Предупреждения:</dt><dd><p>Функция блокирует выполнение (run_forever).
+Для запуска в фоне используйте asyncio.create_task().</p>
+</dd>
+</dl>
+</dd></dl>
+
+<section id="id5">
+<h2>Глобальная переменная<a class="headerlink" href="#id5" title="Ссылка на этот заголовок"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="server.data_storage">
+<span class="sig-prename descclassname"><span class="pre">server.</span></span><span class="sig-name descname"><span class="pre">data_storage</span></span><a class="headerlink" href="#server.data_storage" title="Ссылка на это определение"></a></dt>
+<dd><p>Глобальное хранилище метрик.</p>
+<p><strong>Структура:</strong> <code class="docutils literal notranslate"><span class="pre">{metric_name:</span> <span class="pre">[(timestamp,</span> <span class="pre">value),</span> <span class="pre">...]}</span></code></p>
+<p><strong>Тип:</strong> <code class="docutils literal notranslate"><span class="pre">Dict[str,</span> <span class="pre">List[Tuple[int,</span> <span class="pre">float]]]</span></code></p>
+<p>Пример содержимого:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">&quot;cpu.load&quot;</span><span class="p">:</span> <span class="p">[(</span><span class="mi">1734567890</span><span class="p">,</span> <span class="mf">75.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">1734567900</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">)],</span>
+    <span class="s2">&quot;memory.used&quot;</span><span class="p">:</span> <span class="p">[(</span><span class="mi">1734567895</span><span class="p">,</span> <span class="mf">2048.5</span><span class="p">)]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="protocol.html" class="btn btn-neutral float-left" title="Протокол" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="client.html" class="btn btn-neutral float-right" title="Модуль client" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Алексей Кудряшов. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
